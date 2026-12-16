@@ -20,6 +20,16 @@
 .logo-hotspot{position:absolute;left:5.5%;top:11.5%;width:89%;height:43%;margin:0;padding:0;border:0;border-radius:0;background:transparent;cursor:default;-webkit-tap-highlight-color:transparent}
 .logo-hotspot:hover,.logo-hotspot:active{background:transparent}.logo-hotspot:focus:not(:focus-visible){outline:none}
 @media(max-width:720px){.brand .brand-hand{width:31px;height:35px}.logo-grid{gap:8px}.logo-card{padding:14px 5px 18px}}
+
+.slip-note{max-width:490px;margin:18px auto 10px;padding:18px;background:#fffdf8;border:1px solid #d3cec3;border-left:3px solid #866e51}
+.slip-meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:.86rem;margin-bottom:12px}
+.slip-meta strong{font:700 1.15rem var(--mono)}.transcribed{display:flex;gap:14px;align-items:center;border-top:1px solid #dedad2;padding-top:12px;margin-top:12px}
+.transcribed strong{letter-spacing:.18em}.transcribed small{color:var(--muted)}
+.slip-inputs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+.slip-inputs label{font-weight:bold;font-size:.91rem}.slip-inputs input{display:block;width:100%;border:1px solid #b8b4b0;border-radius:4px;background:white;padding:8px;margin-top:4px;font-size:16px}
+.kana-ring{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:10px 0;border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.kana-ring span{border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;gap:3px;justify-content:center;align-items:baseline;padding:3px;font:600 1rem var(--sans)}
+.kana-ring small{font:normal .64rem var(--mono);color:var(--muted)}.decode-example{background:#f5f1eb;padding:10px;margin:12px 0}
 </style></head><body><div id="shell"></div><dialog id="dialog" class="doc-dialog" aria-labelledby="dialogTitle"></dialog><div id="printout" class="paper-only"></div><script>
 /* 
                                  Apache License
@@ -1533,7 +1543,7 @@ const validDay=s=>/^\d{4}-\d{2}-\d{2}$/.test(s)&&!isNaN(new Date(s+'T12:00:00'))
 const cfg={d:validDay(getCfg('d'))?getCfg('d'):defaultCfg.d,t:/^([01]\d|2[0-3]):[0-5]\d$/.test(getCfg('t'))?getCfg('t'):defaultCfg.t,v:getCfg('v').slice(0,80)};
 function fullDate(c){const [y,m,d]=c.d.split('-').map(Number);return `${y}年${m}月${d}日（${'日月火水木金土'[new Date(y,m-1,d,12).getDay()]}）`;}
 const titles=['開催概要','事業報告','役員選任の件','事業計画の件','コーポレートロゴの変更','電子提供事項・注記'];
-const sk='soshiyo8:done:'+location.pathname+':'+JSON.stringify(cfg);
+const sk='soshiyo8:caesar:done:'+location.pathname+':'+JSON.stringify(cfg);
 let done=read(sk)==='yes',inEnding=false,route='',layer=null,keyStep=0,chat=[],callState='idle',finishTimers=[];
 const dlg=$('#dialog');
 function qr(u){const code=new QRCode(0,0);code.addData(u);code.make();const n=code.getModuleCount(),z=n+8;let d='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(code.isDark(y,x))d+=`M${x+4} ${y+4}h1v1h-1z`;return `<svg viewBox="0 0 ${z} ${z}" role="img" aria-label="二次元コード"><rect width="${z}" height="${z}" fill="white"/><path fill="#111" d="${d}"/></svg>`;}
@@ -1568,12 +1578,25 @@ function ikari(){return `${crumb('企業情報',true)}<section class="ik-hero"><
 
 
 
-const people=['濱村','越後','徳野'],ord=['①','②','③'],names=['hamamura','echigo','tokuno'],answers=['トクノ','ハマムラ','エチゴ'];
-const morse={ア:'--.--',イ:'.-',ウ:'..-',エ:'-.---',オ:'.-...',カ:'.-..',キ:'-.-..',ク:'...-',ケ:'-.--',コ:'----',サ:'-.-.-',シ:'--.-.',ス:'---.-',セ:'.---.',ソ:'---.',タ:'-.',チ:'..-.',ツ:'.--.',テ:'.-.--',ト:'..-..',ナ:'.-.',ニ:'-.-.',ヌ:'....',ネ:'--.-',ノ:'..--',ハ:'-...',ヒ:'--..-',フ:'--..',ヘ:'.',ホ:'-..',マ:'-..-',ミ:'..-..-',ム:'-',メ:'-...-',モ:'-..-.',ヤ:'.--',ユ:'-..--',ヨ:'--',ラ:'...',リ:'--.',ル:'-.--.',レ:'---',ロ:'.-.-',ワ:'-.-',ヰ:'.-..-',ヱ:'.--..',ヲ:'.---',ン:'.-.-.','゛':'..','゜':'..--.'};
-const jp=s=>s.replaceAll('.','・').replaceAll('-','－');
-const titleMap={ik:'会社資料',articles:'定款',memos:'打合せメモ',hm:'濱村のマイドライブ',contract:'契約関連',work:'業務関連',iraki:'衣良木関連',proof:'証拠',police:'警察通報窓口',secret:'秘密',call:'共同通報アプリ'};
-const parent={articles:'ik',memos:'ik',contract:'hm',work:'hm',iraki:'hm',proof:'iraki',police:'iraki',secret:'iraki',call:'police'};
-for(let i=0;i<3;i++){titleMap['e'+i]=titleMap['p'+i]=people[i]+['_LINE履歴.png','_AI議事録.png','_メール.png'][i];parent['e'+i]='memos';parent['p'+i]='proof';titleMap['k'+i]=ord[i]+people[i]+'_秘密鍵.txt';parent['k'+i]='secret'}
+const people=['濱村','越後','徳野'],ord=['①','②','③'],names=['hamamura','echigo','tokuno'];
+const kanaRing='アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン';
+const slips=[
+  {number:'27', cipher:'ヒソミ', note:'通話後、濱村が創業時の控えを読み上げた。「そこに印字されているのは、この三文字だけです」'},
+  {number:'54', cipher:'ホモユロ', note:'会議終了後、越後から控えの写真が届いた。裏面の四文字を転記。本人は読み方を明かさず。'},
+  {number:'83', cipher:'キトズ', note:'追伸に添付された控えから転記。「最後の一字には濁点があります」と徳野。元の言葉は聞き出せず。'}
+];
+function recoverKey(slip){
+  const shift=Number(slip.number.slice(-1));
+  return [...slip.cipher.normalize('NFD')].map(letter=>{
+    const i=kanaRing.indexOf(letter);
+    return i<0?letter:kanaRing[(i-shift+kanaRing.length)%kanaRing.length];
+  }).join('').normalize('NFC');
+}
+const evidenceFlag=sk+':originals';
+let originalsVerified=read(evidenceFlag)==='yes';
+const titleMap={ik:'会社資料',articles:'定款',memos:'打合せメモ',hm:'濱村のマイドライブ',contract:'契約関連',work:'業務関連',iraki:'衣良木関連',proof:'証拠',police:'警察通報窓口',secret:'秘密',call:'共同通報アプリ',method:'創業時の控えの読み方.txt'};
+const parent={articles:'ik',memos:'ik',contract:'hm',work:'hm',iraki:'hm',proof:'iraki',police:'iraki',secret:'iraki',call:'police',method:'secret'};
+for(let i=0;i<3;i++){titleMap['e'+i]=titleMap['p'+i]=people[i]+['_LINE履歴.png','_AI議事録.png','_メール.png'][i];parent['e'+i]='memos';parent['p'+i]='proof'}
 function fileRow(id,kind='フォルダ'){return `<button class="file" data-open="${id}">${icon(kind==='フォルダ'?'folder':kind==='アプリ'?'phone':'file')}<span>${titleMap[id]}</span><small>${kind}</small></button>`}
 const list=(arr,kind)=>`<div class="file-list">${arr.map(i=>fileRow(i,kind)).join('')}</div>`;
 function chain(id){const a=[id];while(parent[id]){id=parent[id];a.unshift(id)}return a}
@@ -1581,24 +1604,32 @@ function openLayer(id){layer=id;const c=chain(id);dlg.innerHTML=`<header class="
 function inside(id){switch(id){
 case 'articles':return `<article class="docpage"><div class="label">CORPORATE DOCUMENT</div><h2>株式会社イカリ 定款</h2><p class="minor">抄本　管理部保管</p><h3>第1条（商号）</h3><p>当会社は、株式会社イカリと称する。</p><h3>第2条（目的）</h3><p>当会社は、有価証券の取得および保有、企業の合併・買収に関する助言、事業承継に関する調査ならびにこれらに附帯する事業を営む。</p><h3>第3条（本店の所在地）</h3><p>当会社は、本店を石川県金沢市に置く。</p><h3>第4条（株式の譲渡制限）</h3><p>当会社の株式を譲渡により取得するには、株主総会の承認を要する。</p><h3>第5条（役員）</h3><p>当会社に取締役1名以上を置く。取締役が1名の場合は、その者を代表取締役とする。</p><h3>附則</h3><p>原本は会社資料フォルダに保管する。</p></article>`;
 case 'ik':return `<h2>会社資料</h2><div class="file-list">${fileRow('memos')}${fileRow('articles','文書')}</div>`;
-case 'memos':return `<h2>打合せメモ</h2>${list(['e0','e1','e2'],'画像')}`;
+case 'memos':return `<h2>打合せメモ</h2><p class="file-caption">個別記録3件。聞き取りの続きは各原本の末尾に追記。― 衣良木</p>${list(['e0','e1','e2'],'画像')}`;
 case 'hm':return `<h2>マイドライブ</h2><p class="file-caption">個人領域 ／ 所有者　濱村</p>${list(['contract','work','iraki'])}`;
 case 'contract':case 'work':return `<h2>${titleMap[id]}</h2><p class="empty">このフォルダにファイルはありません。</p>`;
 case 'iraki':return `<h2>衣良木関連</h2>${list(['proof','police','secret'])}`;
-case 'proof':return `<h2>証拠</h2><p class="file-caption">原資料の控え。議案が差し替わる前に、3件とも保存した。― 濱村</p>${list(['p0','p1','p2'],'画像')}`;
+case 'proof':return `<h2>証拠</h2><p class="file-caption">脅迫の記録は3件とも保存した。その後の聞き取りを、衣良木は自分の打合せメモに追記している。― 濱村</p>${list(['p0','p1','p2'],'画像')}`;
 case 'police':return `<h2>警察通報窓口</h2><p class="file-caption">複数人公的証人サービス ／ 共同申告端末</p>${list(['call'],'アプリ')}`;
-case 'secret':return `<h2>秘密</h2><p class="file-caption">登録時の設問「大切にしているもの」 ／ 共同経営者の登録順</p>${list(['k0','k1','k2'],'TXT')}`;
+case 'secret':return `<h2>秘密</h2><p class="file-caption">登録時の設問「大切にしているもの」 ／ 共同経営者の登録順</p>${list(['method'],'TXT')}`;
+case 'method':return `<article class="docpage decoder"><div class="label">創業時の保管文書</div><h2>控えの読み方</h2><p>あのとき、三人で「大切にしているもの」を一つずつ書いた。控えを落としても読まれないよう、文字をずらして印刷した。元に戻す手順をここに残す。― 濱村</p><h3>一の位だけ、前に戻る</h3><p>控え番号の一の位が、ずらした数。暗号文の各文字を下の表で探し、その数だけ前の文字へ戻す。「ア」の一つ前は「ン」。濁点は外して数え、最後に元の位置へ戻す。</p><p class="decode-example">練習用の控え番号 12 ／ 「ク」から2文字戻ると「キ」「カ」。答えは「カ」。</p><h3>五十音表（左から右、上から下の順）</h3><div class="kana-ring">${[...kanaRing].map((c,i)=>`<span><small>${String(i+1).padStart(2,'0')}</small>${c}</span>`).join('')}</div><p class="smallnote">手元に控えがなければ、衣良木が聞き取りを残した原本を当たってほしい。</p></article>`;
 case 'call':return callScreen();
 }
-const i=Number(id.slice(1));if(id[0]==='k'){const seq=[...answers[i].normalize('NFD')].map(c=>jp(morse[c==='\u3099'?'゛':c]));return `<h2>${titleMap[id]}</h2><div class="keycode" aria-label="文字ごとに区切られた符号">${seq.map(s=>`<span>${s}</span>`).join('')}</div><p class="minor">空白は一文字の区切り。濁点は一文字分。</p><details class="reveal"><summary>添付の古い通信符号表</summary><p class="smallnote">和文モールス符号 ／ 短点「・」と長点「－」</p><div class="mini-table">${Object.entries(morse).map(([k,v])=>`<span>${k}　${jp(v)}</span>`).join('')}</div></details>`}
-return `<figure><img class="evidence" src="${art[names[i]]}" alt="${people[i]}と衣良木の${['LINEトーク','会議議事録','メール'][i]}のスクリーンショット"><figcaption class="smallnote">${titleMap[id]}　／　記録の抜粋</figcaption></figure><details class="reveal"><summary>文字起こしを表示</summary><p class="plain">${esc(transcripts[names[i]])}</p></details>`}
+const i=Number(id.slice(1));
+const slip=slips[i];
+const addendum=id[0]==='e'?`<aside class="slip-note"><div class="slip-meta"><b>原本追記　／　衣良木</b><span>控え番号 <strong>${slip.number}</strong></span></div><p>${slip.note}</p><div class="transcribed"><small>転記した文字</small><strong>${slip.cipher}</strong></div></aside>`:'';
+return `<figure><img class="evidence" src="${art[names[i]]}" alt="${people[i]}と衣良木の${['LINEトーク','会議議事録','メール'][i]}のスクリーンショット"><figcaption class="smallnote">${titleMap[id]}　／　記録の抜粋</figcaption></figure>${addendum}<details class="reveal"><summary>文字起こしを表示</summary><p class="plain">${esc(transcripts[names[i]])}</p></details>`}
 function closeLayer(){if(dlg.open)dlg.close();layer=null}
+function attachForm(){return `<h3>証拠原本の照合</h3><p>3人の打合せメモの原本に記された「控え番号」を入力してください。別の端末で原本を開いた方から聞いた番号も使えます。</p><form id="attachform"><div class="slip-inputs">${people.map((name,i)=>`<label>${ord[i]} ${name}<input name="slip${i}" aria-label="${name}の控え番号" inputmode="numeric" autocomplete="off" maxlength="2" required placeholder="2桁"></label>`).join('')}</div><button class="btn primary">原本を照合</button><p role="status" class="smallnote" id="attachstatus"></p></form>`}
+function verifyOriginals(values){
+  if(values.length!==slips.length || !slips.every((slip,i)=>values[i].normalize('NFKC').trim()===slip.number))return false;
+  originalsVerified=true;save(evidenceFlag,'yes');return true;
+}
 const keyHint='共同経営者それぞれが設定した秘密鍵をカタカナで入力してください。ヒント：「大切にしているもの」';
-function callScreen(){const intro='<p class="label">WITNESS DESK</p><h2>共同通報受付</h2><p class="file-caption">警察通報窓口 ／ ゲーム内の架空サービス</p>';if(callState==='idle')return intro+`<p>衣良木 雄一による脅迫について、3名分の証拠を一度の通話で申告できます。</p><p class="smallnote">${keyHint}</p><p style="margin-top:16px"><button class="btn primary" data-act="dial">${icon('phone')}通報を開始</button></p>`;return intro+`<div class="chat" role="log">${chat.map(([who,msg])=>`<div class="bubble ${who==='申告者'?'mine':''}"><b>${who}</b>${esc(msg)}</div>`).join('')}</div>`+(callState==='live'?`<p id="key-hint" class="smallnote">${keyHint}</p><form class="keyform" id="keyform"><label class="sr" for="answer">${ord[keyStep]}${people[keyStep]}の秘密鍵</label><input id="answer" aria-describedby="key-hint" name="answer" autocapitalize="off" autocomplete="off" maxlength="25" required placeholder="カタカナで入力"><button class="btn primary">送信</button></form>`:callState==='lost'?`<p class="smallnote">通話終了　照合件数をリセットしました。</p><button class="btn" data-act="dial">かけ直す</button>`:`<p class="smallnote" role="status">受付完了　招集通知へ戻ります。</p>`)}
+function callScreen(){const intro='<p class="label">WITNESS DESK</p><h2>共同通報受付</h2><p class="file-caption">警察通報窓口 ／ ゲーム内の架空サービス</p>';if(!originalsVerified)return intro+attachForm();if(callState==='idle')return intro+`<p>衣良木 雄一による脅迫について、3名分の証拠を一度の通話で申告できます。</p><p class="smallnote">${keyHint}</p><p style="margin-top:16px"><button class="btn primary" data-act="dial">${icon('phone')}通報を開始</button></p>`;return intro+`<div class="chat" role="log">${chat.map(([who,msg])=>`<div class="bubble ${who==='申告者'?'mine':''}"><b>${who}</b>${esc(msg)}</div>`).join('')}</div>`+(callState==='live'?`<p id="key-hint" class="smallnote">${keyHint}</p><form class="keyform" id="keyform"><label class="sr" for="answer">${ord[keyStep]}${people[keyStep]}の秘密鍵</label><input id="answer" aria-describedby="key-hint" name="answer" autocapitalize="off" autocomplete="off" maxlength="25" required placeholder="カタカナで入力"><button class="btn primary">送信</button></form>`:callState==='lost'?`<p class="smallnote">通話終了　照合件数をリセットしました。</p><button class="btn" data-act="dial">かけ直す</button>`:`<p class="smallnote" role="status">受付完了　招集通知へ戻ります。</p>`)}
 function drawCall(focus=false){dlg.querySelector('.win').innerHTML=callScreen();const el=dlg.querySelector('.keyform input')||dlg.querySelector('.win .btn')||dlg.querySelector('[role=status]');if(el){el.scrollIntoView({block:'nearest'});if(focus&&el.matches('input'))el.focus({preventScroll:true})}}
 function askKey(){chat.push(['受付',`${ord[keyStep]} ${people[keyStep]}さんが設定した秘密鍵を、カタカナで入力してください。`])}
-function dial(){keyStep=0;callState='live';chat=[['受付','複数人公的証人サービスです。ご用件を伺います。'],['申告者','衣良木氏から、私たちの秘密鍵を教えろと脅されています。3人の記録を提出します。'],['受付','証拠3件を受領しました。登録された秘密鍵を順番に照合します。']];askKey();drawCall(true)}
-function submitKey(val){if(callState!=='live')return;const v=val.normalize('NFKC').trim();chat.push(['申告者',v]);if(v!==answers[keyStep]){chat.push(['受付','鍵が一致しません。本人照合を中止し、通話を切断します。']);callState='lost';keyStep=0;drawCall();return}keyStep++;if(keyStep<3){chat.push(['受付','照合できました。']);askKey();drawCall(true);return}chat.push(['受付','3名全員の照合が完了しました。共同申告を正式に受理します。']);callState='accepted';drawCall();done=true;save(sk,'yes');inEnding=true;setTimeout(()=>{closeLayer();location.hash='revision'},1200)}
+function dial(){if(!originalsVerified)return;keyStep=0;callState='live';chat=[['受付','複数人公的証人サービスです。ご用件を伺います。'],['申告者','衣良木氏から、私たちの秘密鍵を教えろと脅されています。3人の記録を提出します。'],['受付','証拠3件を受領しました。登録された秘密鍵を順番に照合します。']];askKey();drawCall(true)}
+function submitKey(val){if(!originalsVerified||callState!=='live')return;const v=val.normalize('NFKC').trim();chat.push(['申告者',v]);if(v!==recoverKey(slips[keyStep])){chat.push(['受付','鍵が一致しません。本人照合を中止し、通話を切断します。']);callState='lost';keyStep=0;drawCall();return}keyStep++;if(keyStep<3){chat.push(['受付','照合できました。']);askKey();drawCall(true);return}chat.push(['受付','3名全員の照合が完了しました。共同申告を正式に受理します。']);callState='accepted';drawCall();done=true;save(sk,'yes');inEnding=true;setTimeout(()=>{closeLayer();location.hash='revision'},1200)}
 
 
 
@@ -1620,10 +1651,10 @@ $('#shell').innerHTML=nav(ik)+`<main class="container" id="mainContent">${body}<
 if(ik&&route.includes(ikRoute+'/')){const target=document.getElementById(route.split('/').pop());if(target)target.scrollIntoView();else window.scrollTo(0,0)}else window.scrollTo(0,0);
 if(route==='revision'&&inEnding)animateCorrection()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act],[data-open]');if(!b)return;if(b.dataset.open){openLayer(b.dataset.open);return}switch(b.dataset.act){
-case 'close':closeLayer();break;case 'ham':openLayer('hm');break;case 'charter':openLayer('articles');break;case 'dial':dial();break;case 'menu':b.setAttribute('aria-expanded',String($('#navigation').classList.toggle('shown')));break;case 'reset':if(confirm('この開催回のクリア記録を消去し、最初の招集通知に戻しますか？')){save(sk,'');done=false;callState='idle';location.hash='home'}break;}});
+case 'close':closeLayer();break;case 'ham':openLayer('hm');break;case 'charter':openLayer('articles');break;case 'dial':dial();break;case 'menu':b.setAttribute('aria-expanded',String($('#navigation').classList.toggle('shown')));break;case 'reset':if(confirm('この開催回のクリア記録を消去し、最初の招集通知に戻しますか？')){save(sk,'');save(evidenceFlag,'');originalsVerified=false;done=false;callState='idle';location.hash='home'}break;}});
 dlg.addEventListener('click',e=>{if(e.target!==dlg)return;const r=dlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeLayer()});
 dlg.addEventListener('close',()=>{if(!dlg.open)layer=null});
-document.addEventListener('submit',e=>{if(e.target.id==='keyform'){e.preventDefault();submitKey(e.target.answer.value)}if(e.target.id==='printform'){e.preventDefault();applyPrint(e.submitter?.value==='print')}});
+document.addEventListener('submit',e=>{if(e.target.id==='attachform'){e.preventDefault();const form=e.target;const values=people.map((_,i)=>form.elements.namedItem('slip'+i).value);if(verifyOriginals(values))openLayer('call');else document.getElementById('attachstatus').textContent='番号が一致しません。原本の氏名と控え番号を確認してください。'}if(e.target.id==='keyform'){e.preventDefault();submitKey(e.target.answer.value)}if(e.target.id==='printform'){e.preventDefault();applyPrint(e.submitter?.value==='print')}});
 document.addEventListener('change',e=>{if(e.target.id==='toc')location.hash='doc/'+e.target.value});
 window.addEventListener('hashchange',render);window.addEventListener('beforeprint',()=>{if(route==='print')applyPrint(false)});render();
 
